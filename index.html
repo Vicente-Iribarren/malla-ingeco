@@ -1,0 +1,3247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Malla Interactiva INGECO - Ingeniería Comercial</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-header: #1e293b;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      
+      --blocked-bg: #182234;
+      --blocked-border: #283548;
+      --blocked-opacity: 0.45;
+      
+      --available-bg: #0c2d48;
+      --available-border: #0284c7;
+      --available-glow: rgba(2, 132, 199, 0.45);
+      
+      --passed-bg: #064e3b;
+      --passed-border: #059669;
+      --passed-glow: rgba(5, 150, 105, 0.35);
+
+      --convalidated-bg: #1e1b4b;
+      --convalidated-border: #6366f1;
+      --convalidated-glow: rgba(99, 102, 241, 0.35);
+
+      --failed-bg: #450a0a;
+      --failed-border: #dc2626;
+      --failed-glow: rgba(220, 38, 38, 0.4);
+
+      --unlock-glow: #22c55e;
+      --missing-req: #ef4444;
+      --panel-bg: #111827;
+      --item-bg: #1f2937;
+      --tooltip-bg: #030712;
+      --disclaimer-bg: rgba(245, 158, 11, 0.1);
+      --disclaimer-border: rgba(245, 158, 11, 0.3);
+      --disclaimer-text: #fbbf24;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-header: #ffffff;
+      --card-bg: #ffffff;
+      --card-border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0284c7;
+      
+      --blocked-bg: #f1f5f9;
+      --blocked-border: #cbd5e1;
+      --blocked-opacity: 0.55;
+      
+      --available-bg: #e0f2fe;
+      --available-border: #0284c7;
+      --available-glow: rgba(2, 132, 199, 0.25);
+      
+      --passed-bg: #d1fae5;
+      --passed-border: #10b981;
+      --passed-glow: rgba(16, 185, 129, 0.25);
+
+      --convalidated-bg: #ede9fe;
+      --convalidated-border: #6366f1;
+      --convalidated-glow: rgba(99, 102, 241, 0.25);
+
+      --failed-bg: #fee2e2;
+      --failed-border: #ef4444;
+      --failed-glow: rgba(239, 68, 68, 0.25);
+
+      --unlock-glow: #16a34a;
+      --missing-req: #dc2626;
+      --panel-bg: #ffffff;
+      --item-bg: #f8fafc;
+      --tooltip-bg: #1e293b;
+      --disclaimer-bg: #fffbeb;
+      --disclaimer-border: #fde68a;
+      --disclaimer-text: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      transition: background 0.25s, color 0.25s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Modales Flotantes (Disclaimer Inicial y Contacto) */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      padding: 20px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-top: 4px solid #f59e0b;
+      border-radius: 12px;
+      max-width: 520px;
+      width: 100%;
+      padding: 28px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      color: #f8fafc;
+      position: relative;
+    }
+
+    .modal-card.contact-theme {
+      border-top-color: #38bdf8;
+      max-width: 440px;
+    }
+
+    .modal-icon {
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+
+    .modal-card h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fbbf24;
+      letter-spacing: 0.02em;
+    }
+
+    .modal-card.contact-theme h2 {
+      color: #38bdf8;
+    }
+
+    .modal-card p {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      text-align: left;
+    }
+
+    .modal-card.contact-theme p {
+      text-align: center;
+    }
+
+    .modal-card p strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .email-highlight-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.92rem;
+      color: #38bdf8;
+      font-weight: 700;
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .modal-btn-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .btn-primary-modal {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      flex: 1;
+      text-decoration: none;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      touch-action: manipulation;
+    }
+
+    .btn-primary-modal:hover {
+      background: #0369a1;
+    }
+
+    .btn-primary-modal:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary-modal {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      touch-action: manipulation;
+    }
+
+    .btn-secondary-modal:hover {
+      background: #475569;
+    }
+
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: #090d16;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      opacity: 1;
+      transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.7s;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    #splashScreen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-content {
+      text-align: center;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .splash-subtitle {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: splashFadeUp 0.8s ease forwards 0.2s;
+    }
+
+    .splash-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: splashFadeUp 0.8s ease forwards 0.4s;
+      text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    }
+
+    .splash-tag {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.15em;
+      margin-top: 4px;
+      opacity: 0;
+      animation: splashFadeUp 0.8s ease forwards 0.7s;
+    }
+
+    .splash-bar {
+      width: 140px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 24px;
+      opacity: 0;
+      animation: splashFadeUp 0.8s ease forwards 0.9s;
+    }
+
+    .splash-progress {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      animation: splashProgress 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards 1s;
+    }
+
+    @keyframes splashFadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes splashProgress {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    header {
+      padding: 10px 14px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .title-box h1 { font-size: 0.95rem; font-weight: 700; }
+    
+    .disclaimer-banner {
+      font-size: 0.65rem;
+      background: var(--disclaimer-bg);
+      border: 1px solid var(--disclaimer-border);
+      color: var(--disclaimer-text);
+      padding: 4px 8px;
+      border-radius: 4px;
+      line-height: 1.3;
+      max-width: 540px;
+    }
+
+    /* Banner de Modo Armado de Horario Activo */
+    .enrollment-mode-banner {
+      display: none;
+      background: linear-gradient(90deg, #0284c7, #0369a1);
+      color: #ffffff;
+      padding: 8px 14px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    body.enrollment-mode-active .enrollment-mode-banner.show-in-malla {
+      display: flex;
+    }
+
+    .enrollment-banner-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-banner-white {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-banner-outline {
+      background: rgba(15, 23, 42, 0.35);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Navegación por Pestañas */
+    .nav-tabs {
+      display: flex;
+      background: var(--item-bg);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      gap: 4px;
+    }
+
+    .nav-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .nav-tab-btn.active {
+      background: var(--primary);
+      color: #0f172a;
+    }
+
+    .tab-badge-count {
+      background: rgba(15, 23, 42, 0.25);
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-size: 0.65rem;
+    }
+
+    .tab-badge-count.conflict {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .progress-box {
+      font-size: 0.7rem;
+      text-align: right;
+    }
+    .progress-bar {
+      width: 90px;
+      height: 6px;
+      background: var(--card-border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #10b981;
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    .btn-action, .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+      touch-action: manipulation;
+    }
+    .btn-action:hover, .theme-toggle:hover { border-color: var(--primary); }
+
+    .btn-offer-toggle.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    .btn-enroll-mode-toggle.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .main-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Vista Malla Curricular */
+    .grid-container {
+      flex: 1;
+      overflow: auto;
+      padding: 12px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 12px;
+      transition: flex 0.25s ease;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .grid-container.hidden-view {
+      display: none !important;
+    }
+
+    /* Vista Constructor de Horario en Vivo */
+    .schedule-view-container {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .schedule-view-container.active-view {
+      display: flex;
+    }
+
+    .schedule-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--card-bg);
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+    }
+
+    .schedule-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--item-bg);
+      border: 1px solid var(--card-border);
+    }
+
+    .stat-pill.sct-warn {
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+
+    .schedule-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-pdf {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .btn-pdf:hover { background: #0369a1; }
+
+    /* Alerta Visual de Choques de Horario */
+    .conflict-alert-panel {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-left: 4px solid #ef4444;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .conflict-alert-panel.has-conflicts {
+      display: flex;
+    }
+
+    .conflict-alert-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #f87171;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    [data-theme="light"] .conflict-alert-title {
+      color: #dc2626;
+    }
+
+    .conflict-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.76rem;
+      color: var(--text);
+    }
+
+    /* Tabla Horario Semanal */
+    .timetable-wrapper {
+      overflow-x: auto;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+    }
+
+    .timetable {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .timetable th {
+      background: var(--item-bg);
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--card-border);
+      border-right: 1px solid var(--card-border);
+      text-align: center;
+    }
+
+    .timetable th:first-child {
+      width: 115px;
+      color: var(--text-muted);
+    }
+
+    .timetable td {
+      border-bottom: 1px solid var(--card-border);
+      border-right: 1px solid var(--card-border);
+      padding: 6px;
+      vertical-align: top;
+      height: 78px;
+      transition: background 0.2s;
+    }
+
+    .timetable td.time-col {
+      background: var(--item-bg);
+      font-family: monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .timetable td.cell-conflict {
+      background: rgba(239, 68, 68, 0.16) !important;
+      box-shadow: inset 0 0 0 2px #ef4444;
+    }
+
+    .tt-block {
+      background: var(--available-bg);
+      border: 1px solid var(--available-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      padding: 6px 7px;
+      margin-bottom: 5px;
+      font-size: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      position: relative;
+    }
+
+    .tt-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .cell-conflict .tt-block {
+      background: rgba(127, 29, 29, 0.55);
+      border-color: #f87171;
+      border-left-color: #ef4444;
+    }
+
+    [data-theme="light"] .cell-conflict .tt-block {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .tt-block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .tt-block-title {
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .tt-remove-btn {
+      background: rgba(239, 68, 68, 0.2);
+      border: none;
+      color: #f87171;
+      font-size: 0.65rem;
+      font-weight: 800;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tt-remove-btn:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .tt-block-meta {
+      font-size: 0.63rem;
+      color: var(--text-muted);
+    }
+
+    .tt-conflict-tag {
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: #fca5a5;
+      background: #991b1b;
+      padding: 1px 5px;
+      border-radius: 3px;
+      width: fit-content;
+      margin-top: 2px;
+    }
+
+    [data-theme="light"] .tt-conflict-tag {
+      color: #ffffff;
+      background: #dc2626;
+    }
+
+    /* Lista de ramos inscritos debajo del horario */
+    .enrolled-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+    }
+
+    .enrolled-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+    }
+
+    .enrolled-card.has-conflict {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    /* Columnas de Semestres */
+    .semestre-col {
+      min-width: 178px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .semestre-header {
+      padding: 6px;
+      background: var(--card-bg);
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .semestre-header .sem-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .semestre-header .sem-level {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+    }
+    .btn-sem-toggle {
+      margin-top: 2px;
+      background: var(--item-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 5px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      touch-action: manipulation;
+    }
+
+    body.enrollment-mode-active .btn-sem-toggle {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .course-card {
+      border: 2px solid var(--card-border);
+      border-radius: 8px;
+      padding: 8px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .course-card.status-blocked {
+      background: var(--blocked-bg);
+      border-color: var(--blocked-border);
+      opacity: var(--blocked-opacity);
+    }
+
+    .course-card.status-available {
+      background: var(--available-bg);
+      border-color: var(--available-border);
+      box-shadow: 0 0 10px var(--available-glow);
+    }
+
+    .course-card.status-passed {
+      background: var(--passed-bg);
+      border-color: var(--passed-border);
+      box-shadow: 0 0 8px var(--passed-glow);
+    }
+    .course-card.status-passed::after {
+      content: "✓ Aprobado";
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #10b981;
+    }
+
+    .course-card.status-convalidated {
+      background: var(--convalidated-bg) !important;
+      border-color: var(--convalidated-border) !important;
+      box-shadow: 0 0 8px var(--convalidated-glow) !important;
+      opacity: 1 !important;
+    }
+    .course-card.status-convalidated::after {
+      content: "★ Convalidado";
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #818cf8;
+    }
+
+    .course-card.status-failed {
+      background: var(--failed-bg) !important;
+      border-color: var(--failed-border) !important;
+      box-shadow: 0 0 10px var(--failed-glow) !important;
+      opacity: 1 !important;
+    }
+    .course-card.status-failed::after {
+      content: "✕ Reprobado";
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: #ef4444;
+    }
+
+    /* Estilos para Ramos 2do Semestre 2026 / Modo Armar Horario */
+    body.offer-mode-active .course-card.offer-not-offered:not(.status-passed):not(.status-convalidated),
+    body.enrollment-mode-active .course-card.offer-not-offered:not(.status-passed):not(.status-convalidated) {
+      opacity: 0.26 !important;
+      box-shadow: none !important;
+      filter: grayscale(0.8);
+    }
+
+    /* Resalte preventivo de choque de horario en la malla */
+    body.offer-mode-active .course-card.potential-conflict-all,
+    body.enrollment-mode-active .course-card.potential-conflict-all {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.35) !important;
+    }
+
+    body.offer-mode-active .course-card.potential-conflict-partial,
+    body.enrollment-mode-active .course-card.potential-conflict-partial {
+      border-color: #f59e0b !important;
+    }
+
+    .badge-row-card {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .offer-badge {
+      display: none;
+      font-size: 0.55rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      width: fit-content;
+    }
+
+    body.offer-mode-active .offer-badge,
+    body.enrollment-mode-active .offer-badge {
+      display: inline-block;
+    }
+
+    .offer-badge.offered {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    [data-theme="light"] .offer-badge.offered {
+      background: #d1fae5;
+      color: #065f46;
+      border-color: #10b981;
+    }
+
+    .offer-badge.not-offered {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+    }
+
+    .conflict-warn-badge {
+      display: none;
+      font-size: 0.55rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      width: fit-content;
+    }
+
+    body.offer-mode-active .conflict-warn-badge.show,
+    body.enrollment-mode-active .conflict-warn-badge.show {
+      display: inline-block;
+    }
+
+    .conflict-warn-badge.all {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+    }
+
+    [data-theme="light"] .conflict-warn-badge.all {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #ef4444;
+    }
+
+    .conflict-warn-badge.partial {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+    }
+
+    [data-theme="light"] .conflict-warn-badge.partial {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #f59e0b;
+    }
+
+    .enrolled-pill-card {
+      font-size: 0.55rem;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.22);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    [data-theme="light"] .enrolled-pill-card {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #0284c7;
+    }
+
+    .card-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      gap: 4px;
+    }
+
+    .level-tag {
+      font-size: 0.56rem;
+      font-weight: 700;
+      background: #475569;
+      color: #fff;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .course-card.selected {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      transform: scale(1.02);
+      z-index: 10;
+    }
+    .course-card.highlight-unlock {
+      box-shadow: 0 0 14px var(--unlock-glow) !important;
+      border-color: var(--unlock-glow) !important;
+    }
+
+    .course-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+    .course-code {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+    .course-sct {
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-left: auto;
+    }
+
+    #tooltip {
+      position: fixed;
+      pointer-events: none !important;
+      background: var(--tooltip-bg);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      z-index: 1000;
+      display: none;
+      max-width: 280px;
+      line-height: 1.35;
+    }
+    #tooltip strong { color: var(--primary); }
+
+    .inspector-panel {
+      width: 340px;
+      background: var(--panel-bg);
+      border-left: 1px solid var(--card-border);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      transition: all 0.25s ease;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .inspector-panel.collapsed {
+      width: 0 !important;
+      padding: 0 !important;
+      border-left: none !important;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .close-mobile-panel {
+      display: none;
+      background: var(--item-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 6px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-available { background: #0284c7; color: #fff; }
+    .badge-blocked { background: #64748b; color: #fff; }
+    .badge-passed { background: #059669; color: #fff; }
+    .badge-convalidated { background: #4f46e5; color: #fff; }
+    .badge-failed { background: #dc2626; color: #fff; }
+
+    .action-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-status {
+      padding: 9px;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.2s;
+      touch-action: manipulation;
+    }
+    .btn-status:hover { filter: brightness(1.15); }
+    .btn-pass { background: #10b981; color: white; }
+    .btn-fail { background: #ef4444; color: white; }
+    .btn-reset-course {
+      grid-column: span 2;
+      background: var(--item-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+    }
+
+    .locked-status-notice {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 0.71rem;
+      color: var(--text);
+      line-height: 1.35;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .offer-detail-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .offer-detail-box.closed {
+      background: rgba(148, 163, 184, 0.08);
+      border-color: var(--card-border);
+      color: var(--text-muted);
+    }
+
+    .offer-option-card {
+      background: var(--item-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .offer-option-card.opt-conflict {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .offer-option-card ul {
+      padding-left: 16px;
+      margin: 2px 0;
+    }
+
+    .opt-conflict-notice {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 5px 7px;
+      border-radius: 4px;
+      font-size: 0.67rem;
+      line-height: 1.3;
+    }
+
+    [data-theme="light"] .opt-conflict-notice {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #ef4444;
+    }
+
+    .btn-enroll-toggle {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      width: 100%;
+    }
+    .btn-enroll-toggle:hover { background: #0369a1; }
+
+    .btn-enroll-toggle.enrolled {
+      background: #dc2626;
+    }
+    .btn-enroll-toggle.enrolled:hover { background: #b91c1c; }
+
+    .convalidation-box {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px dashed #6366f1;
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .convalidation-box p {
+      font-size: 0.7rem;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .btn-convalidate {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+      touch-action: manipulation;
+    }
+
+    .inspector-section h3 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.05em;
+    }
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .list-item {
+      font-size: 0.72rem;
+      padding: 7px 9px;
+      background: var(--item-bg);
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .list-item.ok { border-left: 3px solid #10b981; }
+    .list-item.missing { border-left: 3px solid var(--missing-req); color: #ef4444; }
+
+    .alert-box {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      line-height: 1.35;
+    }
+
+    .footer-credits {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .author-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.75rem;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: opacity 0.2s;
+      font-family: inherit;
+    }
+    .author-link:hover {
+      opacity: 0.8;
+    }
+    .footer-credits .univ {
+      display: block;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-top: 3px;
+    }
+
+    /* Encabezado solo visible al imprimir / generar PDF */
+    .print-only-header {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px;
+      }
+      .title-box h1 { font-size: 0.9rem; text-align: center; }
+      .disclaimer-banner { text-align: center; font-size: 0.62rem; }
+      .nav-tabs {
+        width: 100%;
+        justify-content: center;
+      }
+      .nav-tab-btn {
+        flex: 1;
+        justify-content: center;
+      }
+      .header-controls {
+        justify-content: space-between;
+        width: 100%;
+      }
+      .progress-box { text-align: left; }
+      
+      .main-layout {
+        flex-direction: column;
+      }
+
+      .semestre-col {
+        min-width: 158px;
+      }
+
+      .inspector-panel {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100vw !important;
+        max-height: 68vh;
+        border-left: none;
+        border-top: 2px solid var(--primary);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.5);
+        z-index: 500;
+        transform: translateY(0);
+        padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      }
+
+      .inspector-panel.collapsed {
+        transform: translateY(100%);
+        height: 0 !important;
+        max-height: 0 !important;
+        padding: 0 !important;
+      }
+
+      .close-mobile-panel {
+        display: block;
+      }
+    }
+
+    /* Estilos de Exportación a PDF Limpio (@media print) */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 10mm;
+      }
+      body, html {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      header, .enrollment-mode-banner, .inspector-panel, .schedule-toolbar, .tt-remove-btn, #splashScreen, #disclaimerModal, #contactModal, #tooltip {
+        display: none !important;
+      }
+      .main-layout {
+        display: block !important;
+        overflow: visible !important;
+      }
+      .grid-container {
+        display: none !important;
+      }
+      .schedule-view-container {
+        display: block !important;
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      .print-only-header {
+        display: block !important;
+        margin-bottom: 12px;
+        border-bottom: 2px solid #0284c7;
+        padding-bottom: 8px;
+      }
+      .print-only-header h2 {
+        font-size: 16pt;
+        color: #0f172a;
+        margin-bottom: 2px;
+      }
+      .print-only-header p {
+        font-size: 9pt;
+        color: #475569;
+      }
+      .timetable-wrapper {
+        border: 1px solid #94a3b8 !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      .timetable {
+        min-width: 100% !important;
+        width: 100% !important;
+      }
+      .timetable th {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        border: 1px solid #94a3b8 !important;
+        font-size: 8.5pt !important;
+        padding: 6px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .timetable td {
+        border: 1px solid #94a3b8 !important;
+        height: 62px !important;
+        padding: 4px !important;
+      }
+      .timetable td.time-col {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        font-size: 8pt !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .tt-block {
+        background: #e0f2fe !important;
+        border: 1px solid #0284c7 !important;
+        border-left: 4px solid #0284c7 !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .tt-block-title {
+        color: #0f172a !important;
+        font-size: 8pt !important;
+      }
+      .tt-block-meta {
+        color: #334155 !important;
+        font-size: 7pt !important;
+      }
+      .cell-conflict .tt-block {
+        background: #fee2e2 !important;
+        border-color: #dc2626 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .conflict-alert-panel {
+        border: 1px solid #dc2626 !important;
+        background: #fef2f2 !important;
+        color: #991b1b !important;
+        margin-bottom: 10px;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .enrolled-summary-grid {
+        margin-top: 12px;
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+      .enrolled-card {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <!-- Modal de Advertencia Inicial (Solo primera visita vía localStorage) -->
+  <div id="disclaimerModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-icon">⚠️</div>
+      <h2>Aviso Importante — Uso Referencial</h2>
+      <p>
+        Esta malla interactiva es una herramienta de apoyo <strong>meramente referencial</strong> y <strong>puede contener errores</strong> u omisiones respecto a prerrequisitos, créditos o niveles.
+      </p>
+      <p>
+        <strong>La única manera oficial y exacta de conocer tu situación académica, avance curricular y habilitar tu inscripción de asignaturas es exclusivamente con tu profesor de cohorte</strong> (o a través de las plataformas oficiales de la universidad).
+      </p>
+      <button class="btn-primary-modal" onclick="acceptDisclaimer()">Entiendo y acepto</button>
+    </div>
+  </div>
+
+  <!-- Modal Flotante de Contacto / Reporte de Errores -->
+  <div id="contactModal" class="modal-overlay" onclick="if(event.target === this) closeContactModal()">
+    <div class="modal-card contact-theme">
+      <div class="modal-icon">✉️</div>
+      <h2>¿Encontraste algún error?</h2>
+      <p>
+        Si detectaste algún problema en prerrequisitos, créditos, horarios o funcionamiento de la malla, puedes escribirme directamente a mi correo institucional:
+      </p>
+      <div class="email-highlight-box" id="authorEmailText">vicente.iribarren.19@alumnos.uda.cl</div>
+      <div class="modal-btn-row">
+        <a href="mailto:vicente.iribarren.19@alumnos.uda.cl?subject=Reporte%20de%20error%20-%20Malla%20Interactiva%20INGECO" class="btn-primary-modal">Enviar Correo</a>
+        <button class="btn-secondary-modal" id="copyEmailBtn" onclick="copyAuthorEmail()">Copiar</button>
+        <button class="btn-secondary-modal" onclick="closeContactModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Splash Screen -->
+  <div id="splashScreen">
+    <div class="splash-content">
+      <div class="splash-subtitle">MALLA INTERACTIVA</div>
+      <div class="splash-title">MALLA INTERACTIVA INGECO</div>
+      <div class="splash-tag">UNIVERSIDAD DE ATACAMA</div>
+      <div class="splash-bar"><div class="splash-progress"></div></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="title-box">
+      <h1>Malla Curricular Dinámica — Ing. Comercial</h1>
+      <div class="disclaimer-banner">
+        ⚠️ <strong>Aviso:</strong> Recurso meramente referencial. Confirma siempre tu avance e inscripción con tu <strong>profesor de cohorte</strong>.
+      </div>
+    </div>
+
+    <!-- Pestañas Principales -->
+    <div class="nav-tabs">
+      <button class="nav-tab-btn active" id="tabMallaBtn" onclick="switchTab('malla')">
+        📚 Malla Curricular
+      </button>
+      <button class="nav-tab-btn" id="tabHorarioBtn" onclick="switchTab('horario')">
+        🗓️ Mi Horario <span class="tab-badge-count" id="enrolledCountBadge">0</span>
+      </button>
+    </div>
+
+    <div class="header-controls">
+      <div class="progress-box">
+        <span id="progressText">0 / 58 Aprobados (0%)</span>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <button class="btn-action btn-offer-toggle" id="offerToggleBtn" onclick="toggleOfferMode()">📅 Ramos 2do Semestre 2026: OFF</button>
+      <button class="btn-action btn-enroll-mode-toggle" id="enrollModeBtn" onclick="toggleEnrollmentMode()">🗓️ Armar Horario: OFF</button>
+      <button class="btn-action" onclick="resetAll()">↺ Reiniciar</button>
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀️ Modo Claro</button>
+      <button class="btn-action" id="sidebarToggleBtn" onclick="toggleSidebar()">⮞ Ocultar Panel</button>
+    </div>
+  </header>
+
+  <!-- Banner de Protección cuando se está armando el horario -->
+  <div class="enrollment-mode-banner show-in-malla" id="enrollmentModeBanner">
+    <span>🔒 <strong>Modo Armar Horario Activo:</strong> La edición de ramos aprobados/reprobados está bloqueada. Haz clic en cualquier asignatura del 2do Semestre 2026 para ver sus secciones e inscribirla.</span>
+    <div class="enrollment-banner-actions">
+      <button class="btn-banner-white" onclick="switchTab('horario')">Ver Mi Horario (<span id="bannerEnrolledCount">0</span>)</button>
+      <button class="btn-banner-outline" onclick="setEnrollmentMode(false)">Salir del Modo</button>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <!-- PESTAÑA 1: Malla Curricular -->
+    <div class="grid-container" id="gridContainer"></div>
+
+    <!-- PESTAÑA 2: Constructor de Horario en Vivo -->
+    <div class="schedule-view-container" id="scheduleViewContainer">
+      <div class="print-only-header">
+        <h2>Horario Referencial 2do Semestre 2026 — Ingeniería Comercial</h2>
+        <p id="printSummarySubtitle">Universidad de Atacama · Documento meramente referencial (validar con profesor de cohorte).</p>
+      </div>
+
+      <div class="schedule-toolbar">
+        <div class="schedule-stats">
+          <span class="stat-pill" id="scheduleCourseCountPill">0 Asignaturas inscritas</span>
+          <span class="stat-pill" id="scheduleSctPill">0 SCT Totales</span>
+        </div>
+        <div class="schedule-actions">
+          <button class="btn-action" style="border-color: var(--primary); color: var(--primary);" onclick="goToMallaForEnrollment()">+ Agregar ramos desde Malla</button>
+          <button class="btn-action" onclick="clearSchedule()">🗑️ Limpiar Horario</button>
+          <button class="btn-pdf" onclick="exportSchedulePDF()">📄 Descargar Horario PDF</button>
+        </div>
+      </div>
+
+      <!-- Alerta Dinámica de Choques de Horario -->
+      <div class="conflict-alert-panel" id="conflictAlertPanel">
+        <div class="conflict-alert-title">⚠️ ¡Atención! Se detectaron choques de horario en tu selección:</div>
+        <ul class="conflict-list" id="conflictList"></ul>
+      </div>
+
+      <!-- Grilla Horaria Semanal -->
+      <div class="timetable-wrapper">
+        <table class="timetable" id="timetableGrid">
+          <thead>
+            <tr>
+              <th>Bloque / Hora</th>
+              <th>Lunes</th>
+              <th>Martes</th>
+              <th>Miércoles</th>
+              <th>Jueves</th>
+              <th>Viernes</th>
+            </tr>
+          </thead>
+          <tbody id="timetableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Tarjetas resumen de ramos agregados al horario -->
+      <div>
+        <h3 style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; letter-spacing: 0.05em;">
+          Detalle de Asignaturas en Horario
+        </h3>
+        <div class="enrolled-summary-grid" id="enrolledSummaryGrid"></div>
+      </div>
+    </div>
+
+    <!-- Panel Lateral Inspector -->
+    <aside class="inspector-panel" id="inspectorPanel">
+      <button class="close-mobile-panel" onclick="toggleSidebar()">✕ Cerrar Panel de Detalle</button>
+      <div style="text-align: center; color: var(--text-muted); margin-top: 20px;">
+        Toca cualquier asignatura para ver sus requisitos, horarios del 2do Semestre 2026 y agregarla a tu horario.
+      </div>
+      <div class="footer-credits">
+        Desarrollado por <button type="button" class="author-link" onclick="openContactModal()">Vicente Iribarren Araya</button>
+        <span class="univ">Universidad de Atacama</span>
+      </div>
+    </aside>
+  </div>
+
+  <div id="tooltip"></div>
+
+  <script>
+    const DISCLAIMER_KEY = 'malla_disclaimer_accepted_v1';
+
+    function checkDisclaimer() {
+      const accepted = localStorage.getItem(DISCLAIMER_KEY);
+      const modal = document.getElementById('disclaimerModal');
+      if (!accepted && modal) {
+        modal.classList.add('active');
+      } else {
+        startSplashTimer();
+      }
+    }
+
+    function acceptDisclaimer() {
+      localStorage.setItem(DISCLAIMER_KEY, 'true');
+      const modal = document.getElementById('disclaimerModal');
+      if (modal) {
+        modal.classList.remove('active');
+      }
+      startSplashTimer();
+    }
+
+    function openContactModal() {
+      const modal = document.getElementById('contactModal');
+      if (modal) {
+        modal.classList.add('active');
+      }
+    }
+
+    function closeContactModal() {
+      const modal = document.getElementById('contactModal');
+      if (modal) {
+        modal.classList.remove('active');
+      }
+    }
+
+    function copyAuthorEmail() {
+      const email = 'vicente.iribarren.19@alumnos.uda.cl';
+      const btn = document.getElementById('copyEmailBtn');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(() => {
+          btn.innerText = '✓ Copiado';
+          setTimeout(() => { btn.innerText = 'Copiar'; }, 2000);
+        });
+      } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = email;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        btn.innerText = '✓ Copiado';
+        setTimeout(() => { btn.innerText = 'Copiar'; }, 2000);
+      }
+    }
+
+    function startSplashTimer() {
+      setTimeout(() => {
+        const splash = document.getElementById('splashScreen');
+        if (splash) {
+          splash.classList.add('fade-out');
+        }
+      }, 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkDisclaimer();
+    });
+
+    const semToLevel = {
+      1: "101", 2: "102", 3: "201", 4: "202", 5: "301",
+      6: "302", 7: "401", 8: "402", 9: "501", 10: "502"
+    };
+    const levelToMaxSem = {
+      "101": 1, "102": 2, "201": 3, "202": 4, "301": 5,
+      "302": 6, "401": 7, "402": 8, "501": 9, "502": 10
+    };
+
+    const TIME_BLOCKS = [
+      { id: "B1", label: "08:00 - 09:30" },
+      { id: "B2", label: "09:40 - 11:10" },
+      { id: "B3", label: "11:20 - 12:50" },
+      { id: "B4", label: "14:00 - 15:30" },
+      { id: "B5", label: "15:40 - 17:10" },
+      { id: "B6", label: "17:20 - 18:50" }
+    ];
+
+    const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
+
+    // Oferta académica estructurada con secciones, bloques y salas según HORARIOS II - 2026 (4).pdf + Optativos permanentes
+    const offeredII2026 = {
+      // Nivel 101
+      "ALG1": {
+        options: [{
+          optId: "ALG1_U",
+          label: "Sección Única",
+          prof: "Sin profesor asignado",
+          slots: [
+            { day: "Lunes", block: "B1", room: "D-33" },
+            { day: "Martes", block: "B1", room: "D-31" },
+            { day: "Miércoles", block: "B1", room: "D-31" }
+          ]
+        }]
+      },
+      "CAL1": {
+        options: [{
+          optId: "CAL1_U",
+          label: "Sección Única",
+          prof: "Catalina Palacios",
+          slots: [
+            { day: "Lunes", block: "B2", room: "D-34" },
+            { day: "Martes", block: "B4", room: "D-34" },
+            { day: "Miércoles", block: "B4", room: "D-34" }
+          ]
+        }]
+      },
+      // Nivel 102
+      "ALG2": {
+        options: [{
+          optId: "ALG2_U",
+          label: "Sección Única",
+          prof: "Alejandro Cabrera",
+          slots: [
+            { day: "Lunes", block: "B4", room: "Sala 5 CFT" },
+            { day: "Martes", block: "B4", room: "Sala 5 CFT" },
+            { day: "Miércoles", block: "B4", room: "Sala 5 CFT" }
+          ]
+        }]
+      },
+      "CAL2": {
+        options: [{
+          optId: "CAL2_U",
+          label: "Sección Única",
+          prof: "Dilver Espejo",
+          slots: [
+            { day: "Lunes", block: "B2", room: "Sala 5 CFT" },
+            { day: "Martes", block: "B1", room: "Sala 6 CFT" },
+            { day: "Miércoles", block: "B2", room: "Sala 5 CFT" }
+          ]
+        }]
+      },
+      "MIC1": {
+        options: [{
+          optId: "MIC1_U",
+          label: "Sección Única",
+          prof: "Álvaro Vargas",
+          slots: [
+            { day: "Lunes", block: "B5", room: "Sala 5 CFT" },
+            { day: "Jueves", block: "B2", room: "Sala 5 CFT" }
+          ]
+        }]
+      },
+      "CONT_AV": {
+        options: [
+          {
+            optId: "CONT_AV_S1",
+            label: "Sección 1",
+            prof: "Rodolfo Zurita",
+            slots: [
+              { day: "Martes", block: "B2", room: "Sala 6 CFT" },
+              { day: "Miércoles", block: "B3", room: "Sala 6 CFT" }
+            ]
+          },
+          {
+            optId: "CONT_AV_S2",
+            label: "Sección 2",
+            prof: "Rodolfo Zurita",
+            slots: [
+              { day: "Martes", block: "B3", room: "Sala 6 CFT" },
+              { day: "Miércoles", block: "B1", room: "Sala 6 CFT" }
+            ]
+          }
+        ]
+      },
+      "ADM2": {
+        options: [
+          {
+            optId: "ADM2_S1",
+            label: "Sección 1",
+            prof: "Karolina Muñoz",
+            slots: [
+              { day: "Lunes", block: "B3", room: "Sala 6 CFT" },
+              { day: "Jueves", block: "B5", room: "Sala 6 CFT" }
+            ]
+          },
+          {
+            optId: "ADM2_S2",
+            label: "Sección 2",
+            prof: "Karolina Muñoz",
+            slots: [
+              { day: "Lunes", block: "B1", room: "Sala 6 CFT" },
+              { day: "Jueves", block: "B4", room: "Sala 6 CFT" }
+            ]
+          }
+        ]
+      },
+      "TAL_PROG": {
+        options: [{
+          optId: "TAL_PROG_U",
+          label: "Sección Única",
+          prof: "Servando Campillay",
+          slots: [
+            { day: "Martes", block: "B5", room: "Lab. Comp" },
+            { day: "Jueves", block: "B3", room: "Sala 5 CFT" }
+          ]
+        }]
+      },
+      // Nivel 201
+      "EST1": {
+        options: [{
+          optId: "EST1_U",
+          label: "Sección Única",
+          prof: "Juan Olivares",
+          slots: [
+            { day: "Lunes", block: "B5", room: "B-2" },
+            { day: "Miércoles", block: "B3", room: "Sala Geo-2" },
+            { day: "Jueves", block: "B3", room: "Sala B-1" }
+          ]
+        }]
+      },
+      // Nivel 202
+      "INV_OP": {
+        options: [{
+          optId: "INV_OP_U",
+          label: "Sección Única",
+          prof: "Profesor por confirmar",
+          slots: [
+            { day: "Martes", block: "B1", room: "D-11" },
+            { day: "Miércoles", block: "B1", room: "D-12" },
+            { day: "Jueves", block: "B1", room: "Sala 5 CFT" }
+          ]
+        }]
+      },
+      "EST_EMP": {
+        options: [{
+          optId: "EST_EMP_U",
+          label: "Sección Única",
+          prof: "Milton Cortés",
+          slots: [
+            { day: "Lunes", block: "B2", room: "E-303" },
+            { day: "Martes", block: "B5", room: "D-33" },
+            { day: "Miércoles", block: "B3", room: "E-201" }
+          ]
+        }]
+      },
+      "MIC2": {
+        options: [{
+          optId: "MIC2_U",
+          label: "Sección Única",
+          prof: "Francisco Castillo",
+          slots: [
+            { day: "Lunes", block: "B1", room: "Sala 5 CFT" },
+            { day: "Lunes", block: "B5", room: "Sala 6 CFT" },
+            { day: "Jueves", block: "B2", room: "Sala 6 CFT" }
+          ]
+        }]
+      },
+      "TAL_REL": {
+        options: [{
+          optId: "TAL_REL_U",
+          label: "Sección Única",
+          prof: "José Luis Silva",
+          slots: [
+            { day: "Lunes", block: "B3", room: "Sala 5 CFT" },
+            { day: "Martes", block: "B4", room: "Sala 6 CFT" }
+          ]
+        }]
+      },
+      "ING1": {
+        options: [{
+          optId: "ING1_U",
+          label: "Sección Única",
+          prof: "Por confirmar",
+          slots: [
+            { day: "Viernes", block: "B4", room: "Por confirmar" }
+          ]
+        }]
+      },
+      "TIC": {
+        options: [{
+          optId: "TIC_U",
+          label: "Sección Única",
+          prof: "Manuel Monasterio",
+          slots: [
+            { day: "Lunes", block: "B3", room: "Sala 5 CFT" },
+            { day: "Jueves", block: "B3", room: "Sala 5 CFT" }
+          ]
+        }]
+      },
+      // Nivel 302
+      "GES_PER": {
+        options: [{
+          optId: "GES_PER_U",
+          label: "Sección Única",
+          prof: "Karolina Muñoz",
+          slots: [
+            { day: "Martes", block: "B5", room: "Sala 6 CFT" },
+            { day: "Miércoles", block: "B3", room: "Sala 5 CFT" }
+          ]
+        }]
+      },
+      "GES_OP": {
+        options: [{
+          optId: "GES_OP_U",
+          label: "Sección Única",
+          prof: "Freddy Pastén",
+          slots: [
+            { day: "Lunes", block: "B2", room: "Sala 6 CFT" },
+            { day: "Martes", block: "B3", room: "Lab. Comp" },
+            { day: "Jueves", block: "B5", room: "Lab. Comp" }
+          ]
+        }]
+      },
+      "MKT1": {
+        options: [{
+          optId: "MKT1_U",
+          label: "Sección Única",
+          prof: "Joan Orellana",
+          slots: [
+            { day: "Martes", block: "B1", room: "Lab. Comp" },
+            { day: "Jueves", block: "B2", room: "Lab. Comp" }
+          ]
+        }]
+      },
+      "FIN_CORP1": {
+        options: [{
+          optId: "FIN_CORP1_U",
+          label: "Sección Única",
+          prof: "Alejandro Díaz",
+          slots: [
+            { day: "Martes", block: "B2", room: "Lab. Comp" },
+            { day: "Miércoles", block: "B2", room: "Lab. Comp" },
+            { day: "Jueves", block: "B3", room: "Lab. Comp" }
+          ]
+        }]
+      },
+      "ING3": {
+        options: [{
+          optId: "ING3_U",
+          label: "Sección Única",
+          prof: "Por confirmar",
+          slots: [
+            { day: "Viernes", block: "B4", room: "Por confirmar" }
+          ]
+        }]
+      },
+      "LEG_TRIB": {
+        options: [{
+          optId: "LEG_TRIB_U",
+          label: "Sección Única",
+          prof: "Mario Caroca",
+          slots: [
+            { day: "Martes", block: "B6", room: "Sala 6 CFT" },
+            { day: "Jueves", block: "B6", room: "Sala 6 CFT" }
+          ]
+        }]
+      },
+      // Nivel 402
+      "DES_ORG": {
+        options: [{
+          optId: "DES_ORG_U",
+          label: "Sección Única",
+          prof: "Karolina Muñoz",
+          slots: [
+            { day: "Martes", block: "B2", room: "Sala 5 CFT" },
+            { day: "Miércoles", block: "B2", room: "Sala 6 CFT" }
+          ]
+        }]
+      },
+      "TAL_INN": {
+        options: [{
+          optId: "TAL_INN_U",
+          label: "Sección Única",
+          prof: "Carolina Blanco",
+          slots: [
+            { day: "Lunes", block: "B5", room: "Lab. Comp" },
+            { day: "Miércoles", block: "B5", room: "Lab. Comp" }
+          ]
+        }]
+      },
+      "OPT1": {
+        alwaysOfferedNote: "Se dicta todos los semestres sin excepciones.",
+        options: [{
+          optId: "OPT1_U",
+          label: "Optativo 1 (Horario flexible)",
+          prof: "Según asignatura optativa elegida",
+          slots: []
+        }]
+      },
+      "ELEC1": {
+        options: [
+          {
+            optId: "ELEC1_DES_ECO",
+            label: "Desarrollo Económico",
+            prof: "Álvaro Vargas",
+            slots: [
+              { day: "Lunes", block: "B2", room: "Lab. Comp" },
+              { day: "Jueves", block: "B3", room: "D-12" }
+            ]
+          },
+          {
+            optId: "ELEC1_NEG_INT",
+            label: "Negocio Internacional",
+            prof: "Tamara Castillo",
+            slots: [
+              { day: "Lunes", block: "B3", room: "Lab. Comp" },
+              { day: "Miércoles", block: "B3", room: "Lab. Comp" }
+            ]
+          },
+          {
+            optId: "ELEC1_FIN_EST",
+            label: "Finanzas Estratégicas",
+            prof: "John Ávalos",
+            slots: [
+              { day: "Martes", block: "B4", room: "Lab. Comp" },
+              { day: "Jueves", block: "B4", room: "Lab. Comp" }
+            ]
+          }
+        ]
+      },
+      "ING5": {
+        options: [{
+          optId: "ING5_U",
+          label: "Sección Única",
+          prof: "Por confirmar",
+          slots: [
+            { day: "Viernes", block: "B4", room: "Por confirmar" }
+          ]
+        }]
+      },
+      "MKT2": {
+        options: [{
+          optId: "MKT2_U",
+          label: "Sección Única",
+          prof: "Joan Orellana",
+          slots: [
+            { day: "Lunes", block: "B4", room: "Sala 6 CFT" },
+            { day: "Miércoles", block: "B1", room: "Sala 5 CFT" },
+            { day: "Jueves", block: "B1", room: "Sala 6 CFT" }
+          ]
+        }]
+      },
+      // Nivel 502
+      "TRAB_TIT2": {
+        options: [{
+          optId: "TRAB_TIT2_U",
+          label: "Sección Única",
+          prof: "Comisión / Guía",
+          slots: [
+            { day: "Viernes", block: "B3", room: "Por definir" }
+          ]
+        }]
+      },
+      "OPT2": {
+        alwaysOfferedNote: "Se dicta todos los semestres sin excepciones.",
+        options: [{
+          optId: "OPT2_U",
+          label: "Optativo 2 (Horario flexible)",
+          prof: "Según asignatura optativa elegida",
+          slots: []
+        }]
+      },
+      "RSE": {
+        options: [{
+          optId: "RSE_U",
+          label: "Sección Única",
+          prof: "Rodolfo Zurita",
+          slots: [
+            { day: "Jueves", block: "B3", room: "Sala 6 CFT" }
+          ]
+        }]
+      }
+    };
+
+    const courses = [
+      // Semestre 1 (Nivel 101)
+      { id: "ALG1", name: "Álgebra I", code: "IC11115", sem: 1, sct: 6, reqs: [] },
+      { id: "CAL1", name: "Cálculo I", code: "IC11215", sem: 1, sct: 5, reqs: [] },
+      { id: "INT_ECO", name: "Introducción a la Economía", code: "IC11315", sem: 1, sct: 5, reqs: [] },
+      { id: "CONT_BAS", name: "Contabilidad Básica", code: "IC11415", sem: 1, sct: 5, reqs: [] },
+      { id: "ADM1", name: "Administración I", code: "IC11515", sem: 1, sct: 5, reqs: [] },
+      { id: "MET_APR", name: "Mét. Para el Aprend. Autó.", code: "IC11615", sem: 1, sct: 4, reqs: [] },
+
+      // Semestre 2 (Nivel 102)
+      { id: "ALG2", name: "Álgebra II", code: "IC12115", sem: 2, sct: 6, reqs: ["ALG1"] },
+      { id: "CAL2", name: "Cálculo II", code: "IC12215", sem: 2, sct: 6, reqs: ["CAL1"] },
+      { id: "MIC1", name: "Microeconomía I", code: "IC12315", sem: 2, sct: 5, reqs: ["CAL1", "INT_ECO"] },
+      { id: "CONT_AV", name: "Contabilidad Avanzada", code: "IC12415", sem: 2, sct: 5, reqs: ["CONT_BAS"] },
+      { id: "ADM2", name: "Administración II", code: "IC12515", sem: 2, sct: 4, reqs: ["ADM1"] },
+      { id: "TAL_PROG", name: "Taller de Programación", code: "IC12615", sem: 2, sct: 4, reqs: [] },
+
+      // Semestre 3 (Nivel 201)
+      { id: "TEC_COM", name: "Técnicas de la Comunicación", code: "IC21115", sem: 3, sct: 4, reqs: [] },
+      { id: "EST1", name: "Estadística", code: "IC21215", sem: 3, sct: 6, reqs: ["CAL2"] },
+      { id: "MAC1", name: "Macroeconomía I", code: "IC21315", sem: 3, sct: 6, reqs: ["CAL1", "INT_ECO"] },
+      { id: "CONT_COS", name: "Contabilidad de Costos", code: "IC21415", sem: 3, sct: 6, reqs: ["CONT_AV"] },
+      { id: "MET_INV", name: "Metodología de la Investigación", code: "IC21515", sem: 3, sct: 4, reqs: [] },
+      { id: "SIST_INF", name: "Sist. De Inform. Adm.", code: "IC21615", sem: 3, sct: 4, reqs: ["TAL_PROG"] },
+
+      // Semestre 4 (Nivel 202)
+      { id: "INV_OP", name: "Investigación Operativa", code: "IC22115", sem: 4, sct: 6, reqs: ["ALG2"] },
+      { id: "EST_EMP", name: "Estadística Empresarial", code: "IC22215", sem: 4, sct: 7, reqs: ["EST1"] },
+      { id: "MIC2", name: "Microeconomía II", code: "IC22315", sem: 4, sct: 6, reqs: ["MIC1"] },
+      { id: "TAL_REL", name: "Taller de Rel. Interpersonal", code: "IC22415", sem: 4, sct: 3, reqs: [] },
+      { id: "ING1", name: "Inglés I", code: "IC22515", sem: 4, sct: 4, reqs: [] },
+      { id: "TIC", name: "TIC", code: "IC22615", sem: 4, sct: 4, reqs: ["SIST_INF"] },
+
+      // Semestre 5 (Nivel 301)
+      { id: "LEG_LAB", name: "Legislación Laboral", code: "IC31115", sem: 5, sct: 4, reqs: [], reqLevel: "201" },
+      { id: "ECONOM", name: "Econometría", code: "IC31215", sem: 5, sct: 6, reqs: ["EST_EMP"] },
+      { id: "MAC2", name: "Macroeconomía II", code: "IC31315", sem: 5, sct: 6, reqs: ["MAC1"] },
+      { id: "CTRL_GES", name: "Control de Gestión", code: "IC31415", sem: 5, sct: 6, reqs: ["CONT_COS"] },
+      { id: "ING2", name: "Inglés II", code: "IC31515", sem: 5, sct: 4, reqs: ["ING1"] },
+      { id: "DER_COM", name: "Derecho Comercial", code: "IC31615", sem: 5, sct: 4, reqs: [], reqLevel: "201" },
+
+      // Semestre 6 (Nivel 302)
+      { id: "GES_PER", name: "Gestión de Personas", code: "IC32115", sem: 6, sct: 5, reqs: ["LEG_LAB"] },
+      { id: "GES_OP", name: "Gestión de Operaciones", code: "IC32215", sem: 6, sct: 7, reqs: ["INV_OP"] },
+      { id: "MKT1", name: "Marketing I", code: "IC32315", sem: 6, sct: 3, reqs: [] },
+      { id: "FIN_CORP1", name: "Finanzas Corporativas I", code: "IC32415", sem: 6, sct: 7, reqs: ["CTRL_GES"] },
+      { id: "ING3", name: "Inglés III", code: "IC32515", sem: 6, sct: 4, reqs: ["ING2"] },
+      { id: "LEG_TRIB", name: "Legislación Tributaria", code: "IC32615", sem: 6, sct: 4, reqs: ["DER_COM"] },
+
+      // Semestre 7 (Nivel 401)
+      { id: "COMP_ORG", name: "Comportamiento Organizacional", code: "IC41115", sem: 7, sct: 4, reqs: ["GES_PER"] },
+      { id: "LOG_EMP", name: "Logística Empresarial", code: "IC41215", sem: 7, sct: 5, reqs: ["GES_OP"] },
+      { id: "GES_EST", name: "Gestión Estratégica", code: "IC41315", sem: 7, sct: 5, reqs: ["MKT1"] },
+      { id: "FIN_CORP2", name: "Finanzas Corporativas II", code: "IC41415", sem: 7, sct: 7, reqs: ["FIN_CORP1"] },
+      { id: "ING4", name: "Inglés IV", code: "IC41515", sem: 7, sct: 4, reqs: ["ING3"] },
+      { id: "INV_MERC", name: "Investigación de Mercado", code: "IC41615", sem: 7, sct: 5, reqs: ["MKT1"] },
+      { id: "PRAC_FORM", name: "Práctica Formativa", code: "IC41715", sem: 7, sct: 3, reqs: [], reqLevel: "302" },
+
+      // Semestre 8 (Nivel 402)
+      { id: "DES_ORG", name: "Desarrollo Organizacional", code: "IC42115", sem: 8, sct: 7, reqs: ["COMP_ORG"] },
+      { id: "TAL_INN", name: "Taller de Innovación y Empr.", code: "IC42215", sem: 8, sct: 6, reqs: ["LOG_EMP"], reqLevel: "302" },
+      { id: "OPT1", name: "Optativo 1", code: "IC42315", sem: 8, sct: 3, reqs: [] },
+      { id: "ELEC1", name: "Electivo 1", code: "IC42415", sem: 8, sct: 3, reqs: [], reqLevel: "302" },
+      { id: "ING5", name: "Inglés V", code: "IC42515", sem: 8, sct: 4, reqs: ["ING4"] },
+      { id: "MKT2", name: "Marketing II", code: "IC42615", sem: 8, sct: 7, reqs: ["INV_MERC"] },
+
+      // Semestre 9 (Nivel 501)
+      { id: "TRAB_TIT1", name: "Trabajo de Titulación I", code: "IC51115", sem: 9, sct: 13, reqs: ["DES_ORG"], reqLevel: "401" },
+      { id: "ELEC2", name: "Electivo 2", code: "IC51215", sem: 9, sct: 3, reqs: [], reqLevel: "302" },
+      { id: "PREP_EVAL", name: "Prep. y Ev. de Proyectos", code: "IC51315", sem: 9, sct: 8, reqs: ["OPT1"], reqLevel: "402" },
+      { id: "ETICA", name: "Ética y Moral Profesional", code: "IC51415", sem: 9, sct: 3, reqs: [], reqLevel: "302" },
+      { id: "ING6", name: "Inglés VI", code: "IC51515", sem: 9, sct: 4, reqs: ["ING5"] },
+      { id: "PRAC_PROF", name: "Práctica Profesional", code: "IC51615", sem: 9, sct: 4, reqs: ["PRAC_FORM"], reqLevel: "402" },
+
+      // Semestre 10 (Nivel 502)
+      { id: "TRAB_TIT2", name: "Trabajo de Titulación II", code: "IC52115", sem: 10, sct: 21, reqs: ["TRAB_TIT1"], reqLevel: "501" },
+      { id: "OPT2", name: "Optativo 2", code: "IC52215", sem: 10, sct: 3, reqs: [] },
+      { id: "ELEC3", name: "Electivo 3", code: "IC52315", sem: 10, sct: 3, reqs: [], reqLevel: "302" },
+      { id: "RSE", name: "RSE", code: "IC52415", sem: 10, sct: 3, reqs: ["ETICA"], reqLevel: "402" }
+    ];
+
+    let courseStatusMap = JSON.parse(localStorage.getItem('malla_statuses') || '{}');
+    let enrolledScheduleMap = JSON.parse(localStorage.getItem('malla_enrolled_ii2026') || '{}');
+    let selectedCourseId = null;
+    let isOfferMode = localStorage.getItem('malla_offer_mode_ii2026') === 'true';
+    let isEnrollmentMode = false;
+    let currentTab = 'malla';
+
+    const unlockMap = {};
+    courses.forEach(c => unlockMap[c.id] = []);
+    courses.forEach(c => {
+      c.reqs.forEach(reqId => {
+        if (unlockMap[reqId]) unlockMap[reqId].push(c.id);
+      });
+    });
+
+    const gridContainer = document.getElementById('gridContainer');
+    const scheduleViewContainer = document.getElementById('scheduleViewContainer');
+    const inspectorPanel = document.getElementById('inspectorPanel');
+    const tooltip = document.getElementById('tooltip');
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      const tabMallaBtn = document.getElementById('tabMallaBtn');
+      const tabHorarioBtn = document.getElementById('tabHorarioBtn');
+
+      if (tabName === 'malla') {
+        tabMallaBtn.classList.add('active');
+        tabHorarioBtn.classList.remove('active');
+        gridContainer.classList.remove('hidden-view');
+        scheduleViewContainer.classList.remove('active-view');
+      } else {
+        tabHorarioBtn.classList.add('active');
+        tabMallaBtn.classList.remove('active');
+        gridContainer.classList.add('hidden-view');
+        scheduleViewContainer.classList.add('active-view');
+        renderScheduleView();
+      }
+    }
+
+    function goToMallaForEnrollment() {
+      setEnrollmentMode(true);
+      if (!isOfferMode) {
+        isOfferMode = true;
+        localStorage.setItem('malla_offer_mode_ii2026', 'true');
+        syncOfferUI();
+      }
+      switchTab('malla');
+    }
+
+    function toggleEnrollmentMode() {
+      setEnrollmentMode(!isEnrollmentMode);
+    }
+
+    function setEnrollmentMode(active) {
+      isEnrollmentMode = active;
+      const btn = document.getElementById('enrollModeBtn');
+      if (isEnrollmentMode) {
+        document.body.classList.add('enrollment-mode-active');
+        btn.classList.add('active');
+        btn.innerText = '🗓️ Armar Horario: ON';
+      } else {
+        document.body.classList.remove('enrollment-mode-active');
+        btn.classList.remove('active');
+        btn.innerText = '🗓️ Armar Horario: OFF';
+      }
+      updateAll();
+    }
+
+    function toggleOfferMode() {
+      isOfferMode = !isOfferMode;
+      localStorage.setItem('malla_offer_mode_ii2026', isOfferMode);
+      syncOfferUI();
+      updateAll();
+    }
+
+    function syncOfferUI() {
+      const btn = document.getElementById('offerToggleBtn');
+      if (isOfferMode) {
+        document.body.classList.add('offer-mode-active');
+        btn.classList.add('active');
+        btn.innerText = '📅 Ramos 2do Semestre 2026: ON';
+      } else {
+        document.body.classList.remove('offer-mode-active');
+        btn.classList.remove('active');
+        btn.innerText = '📅 Ramos 2do Semestre 2026: OFF';
+      }
+    }
+
+    function toggleEnrollCourse(courseId, optId) {
+      if (enrolledScheduleMap[courseId] === optId) {
+        delete enrolledScheduleMap[courseId];
+      } else {
+        enrolledScheduleMap[courseId] = optId;
+      }
+      localStorage.setItem('malla_enrolled_ii2026', JSON.stringify(enrolledScheduleMap));
+      updateAll();
+      if (currentTab === 'horario') {
+        renderScheduleView();
+      }
+    }
+
+    function removeFromSchedule(courseId) {
+      delete enrolledScheduleMap[courseId];
+      localStorage.setItem('malla_enrolled_ii2026', JSON.stringify(enrolledScheduleMap));
+      updateAll();
+      renderScheduleView();
+    }
+
+    function clearSchedule() {
+      if (Object.keys(enrolledScheduleMap).length === 0) return;
+      if (confirm('¿Seguro que deseas vaciar todos los ramos de tu horario?')) {
+        enrolledScheduleMap = {};
+        localStorage.removeItem('malla_enrolled_ii2026');
+        updateAll();
+        renderScheduleView();
+      }
+    }
+
+    function exportSchedulePDF() {
+      window.print();
+    }
+
+    // Evalúa los conflictos de una opción específica contra los ramos ya inscritos (excluyendo el mismo ramo)
+    function evaluateOptionConflicts(courseId, option) {
+      if (!option || !option.slots || option.slots.length === 0) return [];
+      const optionConflicts = [];
+
+      Object.entries(enrolledScheduleMap).forEach(([otherCourseId, otherOptId]) => {
+        if (otherCourseId === courseId) return;
+        const otherCourse = courses.find(c => c.id === otherCourseId);
+        const otherOffer = offeredII2026[otherCourseId];
+        if (!otherCourse || !otherOffer) return;
+
+        const otherOpt = otherOffer.options.find(o => o.optId === otherOptId) || otherOffer.options[0];
+        if (!otherOpt || !otherOpt.slots) return;
+
+        option.slots.forEach(slot => {
+          otherOpt.slots.forEach(oSlot => {
+            if (slot.day === oSlot.day && slot.block === oSlot.block) {
+              const blockObj = TIME_BLOCKS.find(b => b.id === slot.block);
+              optionConflicts.push({
+                withCourseName: otherCourse.name,
+                withOptionLabel: otherOpt.label,
+                day: slot.day,
+                timeLabel: blockObj ? blockObj.label : slot.block
+              });
+            }
+          });
+        });
+      });
+
+      return optionConflicts;
+    }
+
+    // Evalúa si un curso no inscrito tendría choque de horario al tomarlo
+    function getPotentialCourseConflictSummary(courseId) {
+      if (enrolledScheduleMap[courseId]) return { status: 'enrolled', conflictingOptions: [], totalOptions: 0 };
+      const offer = offeredII2026[courseId];
+      if (!offer || !offer.options || offer.options.length === 0) return { status: 'none', conflictingOptions: [], totalOptions: 0 };
+      if (Object.keys(enrolledScheduleMap).length === 0) return { status: 'none', conflictingOptions: [], totalOptions: offer.options.length };
+
+      const conflictingOptions = [];
+      offer.options.forEach(opt => {
+        const cList = evaluateOptionConflicts(courseId, opt);
+        if (cList.length > 0) {
+          conflictingOptions.push({
+            optId: opt.optId,
+            label: opt.label,
+            conflicts: cList
+          });
+        }
+      });
+
+      if (conflictingOptions.length === 0) {
+        return { status: 'none', conflictingOptions: [], totalOptions: offer.options.length };
+      } else if (conflictingOptions.length === offer.options.length) {
+        return { status: 'all', conflictingOptions, totalOptions: offer.options.length };
+      } else {
+        return { status: 'partial', conflictingOptions, totalOptions: offer.options.length };
+      }
+    }
+
+    function getScheduleConflicts() {
+      const cellMap = {};
+      const conflicts = [];
+
+      Object.entries(enrolledScheduleMap).forEach(([courseId, optId]) => {
+        const course = courses.find(c => c.id === courseId);
+        const offer = offeredII2026[courseId];
+        if (!course || !offer) return;
+
+        const option = offer.options.find(o => o.optId === optId) || offer.options[0];
+        if (!option || !option.slots) return;
+
+        option.slots.forEach(slot => {
+          const key = `${slot.day}_${slot.block}`;
+          if (!cellMap[key]) cellMap[key] = [];
+          cellMap[key].push({
+            courseId,
+            courseName: course.name,
+            optionLabel: option.label,
+            prof: option.prof,
+            room: slot.room,
+            day: slot.day,
+            block: slot.block
+          });
+        });
+      });
+
+      Object.entries(cellMap).forEach(([key, items]) => {
+        if (items.length > 1) {
+          const blockObj = TIME_BLOCKS.find(b => b.id === items[0].block);
+          conflicts.push({
+            key,
+            day: items[0].day,
+            timeLabel: blockObj ? blockObj.label : items[0].block,
+            items
+          });
+        }
+      });
+
+      return { cellMap, conflicts };
+    }
+
+    function renderScheduleView() {
+      const tbody = document.getElementById('timetableBody');
+      const summaryGrid = document.getElementById('enrolledSummaryGrid');
+      const conflictPanel = document.getElementById('conflictAlertPanel');
+      const conflictList = document.getElementById('conflictList');
+
+      const { cellMap, conflicts } = getScheduleConflicts();
+      const conflictCourseIds = new Set();
+      conflicts.forEach(cf => cf.items.forEach(it => conflictCourseIds.add(it.courseId)));
+
+      if (conflicts.length > 0) {
+        conflictPanel.classList.add('has-conflicts');
+        conflictList.innerHTML = conflicts.map(cf => {
+          const names = cf.items.map(i => `<strong>${i.courseName}</strong> (${i.optionLabel})`).join(' y ');
+          return `<li>• <strong>${cf.day} (${cf.timeLabel}):</strong> Choque entre ${names}.</li>`;
+        }).join('');
+      } else {
+        conflictPanel.classList.remove('has-conflicts');
+        conflictList.innerHTML = '';
+      }
+
+      tbody.innerHTML = TIME_BLOCKS.map(block => {
+        const dayCells = DAYS.map(day => {
+          const key = `${day}_${block.id}`;
+          const items = cellMap[key] || [];
+          const isCellConflict = items.length > 1;
+
+          const blocksHTML = items.map(item => `
+            <div class="tt-block">
+              <div class="tt-block-header">
+                <span class="tt-block-title">${item.courseName}</span>
+                <button class="tt-remove-btn" title="Quitar del horario" onclick="removeFromSchedule('${item.courseId}')">✕</button>
+              </div>
+              <div class="tt-block-meta">${item.optionLabel} · ${item.room}</div>
+              <div class="tt-block-meta">${item.prof}</div>
+              ${isCellConflict ? `<span class="tt-conflict-tag">⚠️ CHOQUE DE HORARIO</span>` : ''}
+            </div>
+          `).join('');
+
+          return `<td class="${isCellConflict ? 'cell-conflict' : ''}">${blocksHTML}</td>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="time-col">${block.label}</td>
+            ${dayCells}
+          </tr>
+        `;
+      }).join('');
+
+      const enrolledEntries = Object.entries(enrolledScheduleMap);
+      let totalSct = 0;
+
+      if (enrolledEntries.length === 0) {
+        summaryGrid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 24px; background: var(--card-bg); border: 1px dashed var(--card-border); border-radius: 8px; color: var(--text-muted); font-size: 0.8rem;">
+            Aún no has agregado asignaturas a tu horario.<br>
+            Presiona <strong>"+ Agregar ramos desde Malla"</strong> arriba para seleccionar tus ramos sin riesgo de modificar tus aprobaciones.
+          </div>
+        `;
+      } else {
+        summaryGrid.innerHTML = enrolledEntries.map(([courseId, optId]) => {
+          const course = courses.find(c => c.id === courseId);
+          const offer = offeredII2026[courseId];
+          if (!course || !offer) return '';
+          totalSct += course.sct;
+          const option = offer.options.find(o => o.optId === optId) || offer.options[0];
+          const hasConflict = conflictCourseIds.has(courseId);
+
+          return `
+            <div class="enrolled-card ${hasConflict ? 'has-conflict' : ''}">
+              <div>
+                <div style="font-weight:700; color:var(--text);">${course.name} <span style="color:var(--primary);">(${course.sct} SCT)</span></div>
+                <div style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">${option.label} · ${option.prof}</div>
+                ${hasConflict ? `<div style="font-size:0.65rem; font-weight:700; color:#f87171; margin-top:3px;">⚠️ Presenta choque de horario</div>` : ''}
+              </div>
+              <button class="tt-remove-btn" style="width:24px; height:24px;" title="Quitar" onclick="removeFromSchedule('${courseId}')">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('scheduleCourseCountPill').innerText = `${enrolledEntries.length} Asignatura(s) inscrita(s)`;
+      const sctPill = document.getElementById('scheduleSctPill');
+      sctPill.innerText = `${totalSct} SCT Totales`;
+      if (totalSct > 32) {
+        sctPill.classList.add('sct-warn');
+        sctPill.innerText = `${totalSct} SCT Totales (⚠️ Sobrecarga > 32 SCT)`;
+      } else {
+        sctPill.classList.remove('sct-warn');
+      }
+
+      document.getElementById('printSummarySubtitle').innerText =
+        `Universidad de Atacama · ${enrolledEntries.length} asignaturas (${totalSct} SCT) · Documento meramente referencial (validar con profesor de cohorte).`;
+    }
+
+    function isPassedOrConvalidated(id) {
+      const state = courseStatusMap[id];
+      return state === 'passed' || state === 'convalidated';
+    }
+
+    function checkCourse(course) {
+      const state = courseStatusMap[course.id];
+      const isPassed = state === 'passed';
+      const isConvalidated = state === 'convalidated';
+      const isFailed = state === 'failed';
+
+      const missingDirect = course.reqs.filter(r => !isPassedOrConvalidated(r));
+      
+      let missingFromLevel = [];
+      if (course.reqLevel) {
+        const maxSem = levelToMaxSem[course.reqLevel];
+        const levelCourses = courses.filter(c => c.sem <= maxSem);
+        missingFromLevel = levelCourses.filter(c => !isPassedOrConvalidated(c.id));
+      }
+
+      const isAvailable = !isPassed && !isConvalidated && !isFailed && missingDirect.length === 0 && missingFromLevel.length === 0;
+
+      return { isPassed, isConvalidated, isFailed, isAvailable, missingDirect, missingFromLevel };
+    }
+
+    function enforceCascade() {
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const c of courses) {
+          if (courseStatusMap[c.id] === 'passed') {
+            const hasMissingDirect = c.reqs.some(r => !isPassedOrConvalidated(r));
+            let hasMissingLevel = false;
+            if (c.reqLevel) {
+              const maxSem = levelToMaxSem[c.reqLevel];
+              hasMissingLevel = courses.filter(x => x.sem <= maxSem).some(x => !isPassedOrConvalidated(x.id));
+            }
+
+            if (hasMissingDirect || hasMissingLevel) {
+              delete courseStatusMap[c.id];
+              changed = true;
+            }
+          }
+        }
+      }
+    }
+
+    function toggleSemester(semNumber) {
+      if (isEnrollmentMode) return;
+
+      const thisSemCourses = courses.filter(c => c.sem === semNumber);
+      const isThisSemPassed = thisSemCourses.every(c => isPassedOrConvalidated(c.id));
+
+      if (isThisSemPassed) {
+        thisSemCourses.forEach(c => delete courseStatusMap[c.id]);
+        enforceCascade();
+      } else {
+        for (let s = 1; s <= semNumber; s++) {
+          const sCourses = courses.filter(c => c.sem === s);
+          sCourses.forEach(c => {
+            if (courseStatusMap[c.id] !== 'convalidated') {
+              courseStatusMap[c.id] = 'passed';
+              delete enrolledScheduleMap[c.id];
+            }
+          });
+        }
+        enforceCascade();
+      }
+
+      localStorage.setItem('malla_statuses', JSON.stringify(courseStatusMap));
+      localStorage.setItem('malla_enrolled_ii2026', JSON.stringify(enrolledScheduleMap));
+      updateAll();
+    }
+
+    function toggleSidebar() {
+      const isCollapsed = inspectorPanel.classList.toggle('collapsed');
+      const btn = document.getElementById('sidebarToggleBtn');
+      btn.innerText = isCollapsed ? '⮜ Mostrar Panel' : '⮞ Ocultar Panel';
+      localStorage.setItem('malla_sidebar_collapsed', isCollapsed);
+    }
+
+    function renderGrid() {
+      gridContainer.innerHTML = '';
+      for (let s = 1; s <= 10; s++) {
+        const col = document.createElement('div');
+        col.className = 'semestre-col';
+        
+        const header = document.createElement('div');
+        header.className = 'semestre-header';
+        header.id = `sem-header-${s}`;
+        header.innerHTML = `
+          <span class="sem-title">Semestre ${s}</span>
+          <span class="sem-level">Nivel ${semToLevel[s]}</span>
+          <button class="btn-sem-toggle" onclick="toggleSemester(${s})">Aprobar Semestre</button>
+        `;
+        col.appendChild(header);
+
+        const sCourses = courses.filter(c => c.sem === s);
+        sCourses.forEach(c => {
+          const card = document.createElement('div');
+          const offerInfo = offeredII2026[c.id];
+          card.className = `course-card ${offerInfo ? 'offer-is-offered' : 'offer-not-offered'}`;
+          card.id = `card-${c.id}`;
+          
+          let levelTag = c.reqLevel ? `<span class="level-tag">Req: Niv. ${c.reqLevel}</span>` : '';
+          let offerBadge = offerInfo
+            ? `<span class="offer-badge offered">🟢 2do Sem. 2026</span>`
+            : `<span class="offer-badge not-offered">⏳ No dictado</span>`;
+
+          card.innerHTML = `
+            <div>
+              <div class="course-title">${c.name}</div>
+              <div class="course-code">${c.code}</div>
+              <div class="badge-row-card">
+                ${offerBadge}
+                <span class="conflict-warn-badge"></span>
+              </div>
+            </div>
+            <div class="card-footer-row">
+              ${levelTag}
+              <div class="course-sct">${c.sct} SCT</div>
+            </div>
+          `;
+
+          let touchTimer = null;
+          let isLongPress = false;
+
+          card.addEventListener('touchstart', (e) => {
+            isLongPress = false;
+            touchTimer = setTimeout(() => {
+              isLongPress = true;
+              showTooltipTouch(e.touches[0], c);
+            }, 450);
+          }, { passive: true });
+
+          card.addEventListener('touchend', () => {
+            clearTimeout(touchTimer);
+            if (isLongPress) {
+              setTimeout(hideTooltip, 2000);
+            }
+          });
+
+          card.addEventListener('touchmove', () => {
+            clearTimeout(touchTimer);
+          });
+
+          card.addEventListener('click', (e) => {
+            if (isLongPress) return;
+            // Si estamos en Modo Armar Horario, clic izquierdo abre directamente el panel de secciones para inscribir sin reprobar/aprobar
+            if (isEnrollmentMode) {
+              selectCourse(c.id);
+              if (inspectorPanel.classList.contains('collapsed')) {
+                toggleSidebar();
+              }
+              return;
+            }
+            if (e.altKey) {
+              selectCourse(c.id);
+            } else {
+              cycleStatus(c.id);
+            }
+          });
+
+          card.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            selectCourse(c.id);
+          });
+
+          card.addEventListener('mouseenter', (e) => showTooltip(e, c));
+          card.addEventListener('mousemove', (e) => moveTooltip(e));
+          card.addEventListener('mouseleave', hideTooltip);
+
+          col.appendChild(card);
+        });
+        gridContainer.appendChild(col);
+      }
+      updateAll();
+    }
+
+    function showTooltip(e, c) {
+      let reqNames = c.reqs.map(rid => {
+        const found = courses.find(x => x.id === rid);
+        return found ? found.name : rid;
+      });
+
+      let content = `<strong>${c.name}</strong><br>`;
+      if (reqNames.length > 0) {
+        content += `📌 <strong>Requiere:</strong> ${reqNames.join(', ')}<br>`;
+      } else {
+        content += `📌 <strong>Requiere:</strong> Sin prerrequisitos específicos<br>`;
+      }
+
+      if (c.reqLevel) {
+        content += `🎓 <strong>Nivel:</strong> ${c.reqLevel} completo (Sem. 1 al ${levelToMaxSem[c.reqLevel]})<br>`;
+      }
+
+      const offerInfo = offeredII2026[c.id];
+      if (offerInfo) {
+        const profs = offerInfo.options.map(o => o.prof).join(' / ');
+        content += `<span style="color:#34d399;">🟢 <strong>2do Sem. 2026:</strong> ${profs}</span><br>`;
+
+        // Mostrar advertencia de choque preventivo en tooltip si aplica
+        const conflictSummary = getPotentialCourseConflictSummary(c.id);
+        if (conflictSummary.status === 'all' || conflictSummary.status === 'partial') {
+          const firstConflict = conflictSummary.conflictingOptions[0].conflicts[0];
+          const labelPrefix = conflictSummary.status === 'all' ? '⚠️ Choca con tu horario' : `⚠️ ${conflictSummary.conflictingOptions.length} sección(es) choca(n)`;
+          content += `<span style="color:#fca5a5;"><strong>${labelPrefix}:</strong> ${firstConflict.day} ${firstConflict.timeLabel} con ${firstConflict.withCourseName}</span><br>`;
+        }
+      } else if (isOfferMode || isEnrollmentMode) {
+        content += `<span style="color:#94a3b8;">⏳ No se dicta en 2do Sem. 2026</span><br>`;
+      }
+
+      content += isEnrollmentMode
+        ? `<span style="color:#38bdf8; font-size:0.65rem;">Clic para seleccionar sección y agregar al horario</span>`
+        : `<span style="color:#94a3b8; font-size:0.65rem;">Clic derecho o Alt+Clic para ver secciones y horario</span>`;
+
+      tooltip.innerHTML = content;
+      tooltip.style.display = 'block';
+      moveTooltip(e);
+    }
+
+    function showTooltipTouch(touch, c) {
+      showTooltip({ clientX: touch.clientX, clientY: touch.clientY }, c);
+    }
+
+    function moveTooltip(e) {
+      const offset = 14;
+      tooltip.style.left = `${e.clientX + offset}px`;
+      tooltip.style.top = `${e.clientY + offset}px`;
+    }
+
+    function hideTooltip() {
+      tooltip.style.display = 'none';
+    }
+
+    function cycleStatus(id) {
+      if (isEnrollmentMode) {
+        selectCourse(id);
+        return;
+      }
+
+      const current = courseStatusMap[id];
+      if (!current) {
+        const course = courses.find(x => x.id === id);
+        const directOk = course.reqs.every(r => isPassedOrConvalidated(r));
+        let levelOk = true;
+        if (course.reqLevel) {
+          const maxSem = levelToMaxSem[course.reqLevel];
+          levelOk = courses.filter(x => x.sem <= maxSem).every(x => isPassedOrConvalidated(x.id));
+        }
+
+        if (directOk && levelOk) {
+          courseStatusMap[id] = 'passed';
+          delete enrolledScheduleMap[id];
+          localStorage.setItem('malla_enrolled_ii2026', JSON.stringify(enrolledScheduleMap));
+        } else {
+          selectCourse(id);
+          if (inspectorPanel.classList.contains('collapsed')) {
+            toggleSidebar();
+          }
+          return;
+        }
+      } else if (current === 'passed' || current === 'convalidated') {
+        courseStatusMap[id] = 'failed';
+        enforceCascade();
+      } else {
+        delete courseStatusMap[id];
+        enforceCascade();
+      }
+      saveAndSync(id);
+    }
+
+    function setStatus(id, newStatus) {
+      if (isEnrollmentMode) return;
+
+      if (newStatus === 'passed') {
+        const course = courses.find(x => x.id === id);
+        const directOk = course.reqs.every(r => isPassedOrConvalidated(r));
+        let levelOk = true;
+        if (course.reqLevel) {
+          const maxSem = levelToMaxSem[course.reqLevel];
+          levelOk = courses.filter(x => x.sem <= maxSem).every(x => isPassedOrConvalidated(x.id));
+        }
+        if (!directOk || !levelOk) {
+          alert('No puedes marcar esta asignatura como aprobada por la vía regular porque aún tiene prerrequisitos o niveles pendientes. Si vienes de cambio de carrera, usa la opción de convalidar.');
+          return;
+        }
+        courseStatusMap[id] = 'passed';
+        delete enrolledScheduleMap[id];
+        localStorage.setItem('malla_enrolled_ii2026', JSON.stringify(enrolledScheduleMap));
+      } else if (newStatus === 'convalidated') {
+        courseStatusMap[id] = 'convalidated';
+        delete enrolledScheduleMap[id];
+        localStorage.setItem('malla_enrolled_ii2026', JSON.stringify(enrolledScheduleMap));
+      } else if (newStatus === 'failed') {
+        courseStatusMap[id] = 'failed';
+        enforceCascade();
+      } else {
+        delete courseStatusMap[id];
+        enforceCascade();
+      }
+      saveAndSync(id);
+    }
+
+    function saveAndSync(id) {
+      localStorage.setItem('malla_statuses', JSON.stringify(courseStatusMap));
+      selectedCourseId = id;
+      updateAll();
+    }
+
+    function selectCourse(id) {
+      selectedCourseId = id;
+      if (window.innerWidth <= 768 && inspectorPanel.classList.contains('collapsed')) {
+        toggleSidebar();
+      }
+      updateAll();
+    }
+
+    function updateAll() {
+      let passedCount = 0;
+
+      courses.forEach(c => {
+        const card = document.getElementById(`card-${c.id}`);
+        if (!card) return;
+
+        const offerInfo = offeredII2026[c.id];
+        card.className = `course-card ${offerInfo ? 'offer-is-offered' : 'offer-not-offered'}`;
+        const st = checkCourse(c);
+
+        if (st.isPassed) {
+          card.classList.add('status-passed');
+          passedCount++;
+        } else if (st.isConvalidated) {
+          card.classList.add('status-convalidated');
+          passedCount++;
+        } else if (st.isFailed) {
+          card.classList.add('status-failed');
+        } else if (st.isAvailable) {
+          card.classList.add('status-available');
+        } else {
+          card.classList.add('status-blocked');
+        }
+
+        if (c.id === selectedCourseId) {
+          card.classList.add('selected');
+        }
+
+        // Evaluar choque preventivo para tarjetas no aprobadas y no inscritas aún
+        const conflictWarnBadge = card.querySelector('.conflict-warn-badge');
+        if (!st.isPassed && !st.isConvalidated && offerInfo && !enrolledScheduleMap[c.id]) {
+          const conflictSummary = getPotentialCourseConflictSummary(c.id);
+          if (conflictSummary.status === 'all') {
+            card.classList.add('potential-conflict-all');
+            if (conflictWarnBadge) {
+              conflictWarnBadge.className = 'conflict-warn-badge show all';
+              conflictWarnBadge.innerText = '⚠️ Choca con tu horario';
+            }
+          } else if (conflictSummary.status === 'partial') {
+            card.classList.add('potential-conflict-partial');
+            if (conflictWarnBadge) {
+              conflictWarnBadge.className = 'conflict-warn-badge show partial';
+              conflictWarnBadge.innerText = `⚠️ ${conflictSummary.conflictingOptions.length} sec. choca`;
+            }
+          } else if (conflictWarnBadge) {
+            conflictWarnBadge.className = 'conflict-warn-badge';
+            conflictWarnBadge.innerText = '';
+          }
+        } else if (conflictWarnBadge) {
+          conflictWarnBadge.className = 'conflict-warn-badge';
+          conflictWarnBadge.innerText = '';
+        }
+
+        // Actualizar insignia de "En horario" en la tarjeta
+        const badgeRow = card.querySelector('.badge-row-card');
+        if (badgeRow) {
+          const existingEnrolled = badgeRow.querySelector('.enrolled-pill-card');
+          if (enrolledScheduleMap[c.id] && !existingEnrolled) {
+            const pill = document.createElement('span');
+            pill.className = 'enrolled-pill-card';
+            pill.innerText = '🗓️ En horario';
+            badgeRow.appendChild(pill);
+          } else if (!enrolledScheduleMap[c.id] && existingEnrolled) {
+            existingEnrolled.remove();
+          }
+        }
+      });
+
+      for (let s = 1; s <= 10; s++) {
+        const headerBtn = document.querySelector(`#sem-header-${s} .btn-sem-toggle`);
+        if (headerBtn) {
+          const semCourses = courses.filter(c => c.sem === s);
+          const allPassed = semCourses.every(c => isPassedOrConvalidated(c.id));
+          headerBtn.innerText = allPassed ? "Desmarcar Semestre" : `Aprobar hasta Sem. ${s}`;
+          headerBtn.style.color = allPassed ? "var(--missing-req)" : "var(--text)";
+        }
+      }
+
+      if (selectedCourseId) {
+        const unlocks = unlockMap[selectedCourseId] || [];
+        unlocks.forEach(uid => {
+          const uCard = document.getElementById(`card-${uid}`);
+          if (uCard) uCard.classList.add('highlight-unlock');
+        });
+      }
+
+      const total = courses.length;
+      const pct = Math.round((passedCount / total) * 100);
+      document.getElementById('progressText').innerText = `${passedCount} / ${total} Aprobados (${pct}%)`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      // Actualizar contador de pestaña Mi Horario y banner
+      const enrolledCount = Object.keys(enrolledScheduleMap).length;
+      const { conflicts } = getScheduleConflicts();
+      const countBadge = document.getElementById('enrolledCountBadge');
+      countBadge.innerText = conflicts.length > 0 ? `${enrolledCount} ⚠️` : `${enrolledCount}`;
+      if (conflicts.length > 0) {
+        countBadge.classList.add('conflict');
+      } else {
+        countBadge.classList.remove('conflict');
+      }
+
+      const bannerCount = document.getElementById('bannerEnrolledCount');
+      if (bannerCount) bannerCount.innerText = enrolledCount;
+
+      renderInspector();
+    }
+
+    function formatSlotText(slot) {
+      const b = TIME_BLOCKS.find(x => x.id === slot.block);
+      return `${slot.day} ${b ? b.label : slot.block} (${slot.room})`;
+    }
+
+    function renderInspector() {
+      if (!selectedCourseId) return;
+
+      const c = courses.find(c => c.id === selectedCourseId);
+      const st = checkCourse(c);
+      const unlocks = unlockMap[c.id].map(uid => courses.find(i => i.id === uid));
+      const offerInfo = offeredII2026[c.id];
+      const currentEnrolledOptId = enrolledScheduleMap[c.id];
+
+      let badgeHTML = '';
+      if (st.isPassed) {
+        badgeHTML = `<span class="badge badge-passed">Aprobado</span>`;
+      } else if (st.isConvalidated) {
+        badgeHTML = `<span class="badge badge-convalidated">Convalidado</span>`;
+      } else if (st.isFailed) {
+        badgeHTML = `<span class="badge badge-failed">Reprobado</span>`;
+      } else if (st.isAvailable) {
+        badgeHTML = `<span class="badge badge-available">Disponible</span>`;
+      } else {
+        badgeHTML = `<span class="badge badge-blocked">Bloqueado</span>`;
+      }
+
+      let statusActionsHTML = '';
+      if (isEnrollmentMode) {
+        statusActionsHTML = `
+          <div class="locked-status-notice">
+            <span>🔒 <strong>Edición académica bloqueada</strong> mientras armas tu horario para evitar aprobar o reprobar ramos por error.</span>
+            <button class="btn-status btn-reset-course" style="padding:6px;" onclick="setEnrollmentMode(false)">Desbloquear edición de estado</button>
+          </div>
+        `;
+      } else {
+        statusActionsHTML = `
+          <div class="action-group">
+            <button class="btn-status btn-pass" onclick="setStatus('${c.id}', 'passed')">✓ Aprobar</button>
+            <button class="btn-status btn-fail" onclick="setStatus('${c.id}', 'failed')">✕ Reprobar</button>
+            <button class="btn-status btn-reset-course" onclick="setStatus('${c.id}', null)">Dejar Pendiente</button>
+          </div>
+        `;
+      }
+
+      let offerSectionHTML = '';
+      if (offerInfo) {
+        const canEnroll = !st.isPassed && !st.isConvalidated;
+        const optionsHTML = offerInfo.options.map(opt => {
+          const isThisEnrolled = currentEnrolledOptId === opt.optId;
+          const optConflicts = evaluateOptionConflicts(c.id, opt);
+          const hasOptConflict = optConflicts.length > 0;
+
+          const slotsList = opt.slots.length > 0
+            ? `<ul>${opt.slots.map(sl => `<li>${formatSlotText(sl)}</li>`).join('')}</ul>`
+            : `<div style="font-size:0.68rem; color:var(--text-muted); margin:2px 0;">Sin bloque fijo asignado en horario general.</div>`;
+
+          let conflictNoticeHTML = '';
+          if (hasOptConflict) {
+            const detailStr = optConflicts.map(cf => `${cf.day} ${cf.timeLabel} con <strong>${cf.withCourseName}</strong>`).join('; ');
+            conflictNoticeHTML = `
+              <div class="opt-conflict-notice">
+                ⚠️ <strong>Choque de horario:</strong> topa ${detailStr}.
+              </div>
+            `;
+          }
+
+          let enrollBtnHTML = '';
+          if (canEnroll) {
+            enrollBtnHTML = `
+              <button class="btn-enroll-toggle ${isThisEnrolled ? 'enrolled' : ''}" onclick="toggleEnrollCourse('${c.id}', '${opt.optId}')">
+                ${isThisEnrolled ? '✕ Quitar de Mi Horario' : (hasOptConflict ? `⚠️ Agregar igual (${opt.label})` : `+ Agregar a Mi Horario (${opt.label})`)}
+              </button>
+            `;
+          }
+
+          return `
+            <div class="offer-option-card ${hasOptConflict ? 'opt-conflict' : ''}">
+              <div style="font-weight:700; color:var(--primary);">${opt.label}</div>
+              <div><strong>Docente:</strong> ${opt.prof}</div>
+              ${slotsList}
+              ${conflictNoticeHTML}
+              ${enrollBtnHTML}
+            </div>
+          `;
+        }).join('');
+
+        offerSectionHTML = `
+          <div class="offer-detail-box">
+            <strong style="color:#10b981;">🟢 Ramos 2do Semestre 2026: SE DICTA</strong>
+            ${offerInfo.alwaysOfferedNote ? `<div style="font-size:0.68rem; color:var(--text-muted);">${offerInfo.alwaysOfferedNote}</div>` : ''}
+            ${optionsHTML}
+          </div>
+        `;
+      } else {
+        offerSectionHTML = `
+          <div class="offer-detail-box closed">
+            <strong>⏳ Ramos 2do Semestre 2026: NO DICTADO</strong>
+            <span>Esta asignatura no figura en la programación horaria del Segundo Semestre 2026.</span>
+          </div>
+        `;
+      }
+
+      let levelSection = '';
+      if (c.reqLevel) {
+        const maxSem = levelToMaxSem[c.reqLevel];
+        const isLevelComplete = st.missingFromLevel.length === 0;
+        levelSection = `
+          <div class="inspector-section">
+            <h3>Exigencia de Nivel Completo</h3>
+            <div class="list-item ${isLevelComplete ? 'ok' : 'missing'}">
+              <span>Nivel ${c.reqLevel} (Sem. 1 al ${maxSem} completos)</span>
+              <strong>${isLevelComplete ? '✓ Cumplido' : `${st.missingFromLevel.length} pendientes`}</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      let blockedExplanation = '';
+      if (!st.isPassed && !st.isConvalidated && !st.isAvailable && !st.isFailed) {
+        let reasons = [];
+        if (st.missingDirect.length > 0) {
+          reasons.push(`Faltan prerrequisitos directos: <strong>${st.missingDirect.map(id => courses.find(x => x.id === id).name).join(', ')}</strong>`);
+        }
+        if (st.missingFromLevel.length > 0) {
+          reasons.push(`Falta completar el Nivel ${c.reqLevel}. Tienes ${st.missingFromLevel.length} ramo(s) sin aprobar entre los semestres 1 y ${levelToMaxSem[c.reqLevel]}.`);
+        }
+
+        blockedExplanation = `
+          <div class="alert-box">
+            <strong style="color:var(--missing-req);">¿Por qué no puedes cursarlo?</strong><br>
+            ${reasons.join('<br><br>')}
+          </div>
+        `;
+      }
+
+      let convalidationBoxHTML = '';
+      if (!isEnrollmentMode) {
+        if (!st.isPassed && !st.isConvalidated && !st.isAvailable) {
+          convalidationBoxHTML = `
+            <div class="convalidation-box">
+              <p><strong>¿Vienes de cambio de carrera o convalidación?</strong><br>
+              Puedes forzar la aprobación de esta asignatura saltándote los prerrequisitos pendientes.</p>
+              <button class="btn-convalidate" onclick="setStatus('${c.id}', 'convalidated')">★ Convalidar / Forzar Aprobación</button>
+            </div>
+          `;
+        } else if (st.isConvalidated) {
+          convalidationBoxHTML = `
+            <div class="convalidation-box" style="border-style: solid;">
+              <p><strong>Asignatura convalidada:</strong><br>
+              Esta materia fue acreditada por cambio de carrera o convalidación externa.</p>
+              <button class="btn-status btn-reset-course" onclick="setStatus('${c.id}', null)">Quitar Convalidación</button>
+            </div>
+          `;
+        }
+      }
+
+      inspectorPanel.innerHTML = `
+        <button class="close-mobile-panel" onclick="toggleSidebar()">✕ Cerrar Panel de Detalle</button>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:0.75rem; color:var(--text-muted);">${c.code} · Sem. ${c.sem} (Niv. ${semToLevel[c.sem]})</span>
+            ${badgeHTML}
+          </div>
+          <h2 style="font-size:1.05rem; line-height:1.2;">${c.name}</h2>
+          <p style="font-size:0.78rem; color:var(--primary); margin-top:4px;">Créditos: ${c.sct} SCT</p>
+        </div>
+
+        ${statusActionsHTML}
+
+        ${offerSectionHTML}
+
+        ${levelSection}
+
+        <div class="inspector-section">
+          <h3>Prerrequisitos directos (${c.reqs.length})</h3>
+          ${c.reqs.length === 0 ? '<p style="font-size:0.72rem; color:var(--text-muted);">Sin prerrequisitos específicos.</p>' : `
+            <div class="item-list">
+              ${c.reqs.map(rid => {
+                const reqCourse = courses.find(i => i.id === rid);
+                const reqState = courseStatusMap[rid];
+                const ok = reqState === 'passed' || reqState === 'convalidated';
+                const label = reqState === 'convalidated' ? '★ Convalidado' : (ok ? '✓ Aprobado' : (reqState === 'failed' ? '✕ Reprobado' : 'Pendiente'));
+                return `
+                  <div class="list-item ${ok ? 'ok' : 'missing'}" onclick="selectCourse('${rid}')">
+                    <span>${reqCourse ? reqCourse.name : rid}</span>
+                    <span style="font-weight:700;">${label}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        ${blockedExplanation}
+
+        ${convalidationBoxHTML}
+
+        <div class="inspector-section">
+          <h3>Asignaturas que abre directamente (${unlocks.length})</h3>
+          ${unlocks.length === 0 ? '<p style="font-size:0.72rem; color:var(--text-muted);">No es prerrequisito directo de otros ramos.</p>' : `
+            <div class="item-list">
+              ${unlocks.map(u => `
+                <div class="list-item" onclick="selectCourse('${u.id}')">
+                  <span>${u.name}</span>
+                  <span style="color:var(--text-muted); font-size:0.68rem;">Sem. ${u.sem}</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+
+        <div class="footer-credits">
+          Desarrollado por <button type="button" class="author-link" onclick="openContactModal()">Vicente Iribarren Araya</button>
+          <span class="univ">Universidad de Atacama</span>
+        </div>
+      `;
+    }
+
+    function toggleTheme() {
+      const current = document.body.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.body.setAttribute('data-theme', next);
+      document.getElementById('themeBtn').innerText = next === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
+      localStorage.setItem('malla_theme', next);
+    }
+
+    function resetAll() {
+      if (confirm('¿Seguro que deseas restablecer todos los ramos aprobados y el horario armado?')) {
+        courseStatusMap = {};
+        enrolledScheduleMap = {};
+        localStorage.removeItem('malla_statuses');
+        localStorage.removeItem('malla_enrolled_ii2026');
+        updateAll();
+        if (currentTab === 'horario') renderScheduleView();
+      }
+    }
+
+    const savedTheme = localStorage.getItem('malla_theme') || 'dark';
+    document.body.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeBtn').innerText = savedTheme === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Oscuro';
+
+    if (localStorage.getItem('malla_sidebar_collapsed') === 'true' || window.innerWidth <= 768) {
+      inspectorPanel.classList.add('collapsed');
+      document.getElementById('sidebarToggleBtn').innerText = '⮜ Mostrar Panel';
+    }
+
+    syncOfferUI();
+    enforceCascade();
+    renderGrid();
+  </script>
+</body>
+</html>
